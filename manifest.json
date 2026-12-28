@@ -1,0 +1,63 @@
+{
+  "name": "ZCR — Zehnix ClearRoad",
+  "short_name": "ZCR",
+  "description": "Real-time fog and low-light road camera enhancer that runs offline on your phone. Zero uploads, zero tracking.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0713",
+  "theme_color": "#0B0713",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["utilities", "navigation", "photo"],
+  "icons": [
+    {
+      "src": "./assets/zcr-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dense Fog Mode",
+      "short_name": "Dense Fog",
+      "description": "Open ZCR directly in Dense Fog mode",
+      "url": "./?preset=dense&source=shortcut",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Night Boost",
+      "short_name": "Night Boost",
+      "description": "Open ZCR in Night Boost mode with headlight glare guard",
+      "url": "./?preset=night&source=shortcut",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Lane Assist",
+      "short_name": "Lane Assist",
+      "description": "Open ZCR with monochrome lane edge highlights",
+      "url": "./?preset=lane&source=shortcut",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

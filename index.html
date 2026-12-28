@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0713">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZCR">
+<meta name="description" content="ZCR (Zehnix ClearRoad) is a free, offline-first fog and low-light camera enhancer for your phone. Real-time WebGL processing with Headlight Glare Guard. Zero uploads, zero tracking. دھند میں صاف دیکھنے کا کیمرہ۔">
+<meta name="keywords" content="fog camera, dehaze camera, night driving camera, motorway fog Pakistan, Zehnix ClearRoad, ZCR, offline PWA camera, WebGL fog filter">
+<title>ZCR — Zehnix ClearRoad | Offline Fog &amp; Night Camera</title>
+<link rel="canonical" href="https://zehnix-clearroad.pages.dev/">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zehnix ClearRoad (ZCR)">
+<meta property="og:url" content="https://zehnix-clearroad.pages.dev/">
+<meta property="og:title" content="ZCR — Zehnix ClearRoad | Offline Fog &amp; Night Camera">
+<meta property="og:description" content="Real-time fog and low-light road camera enhancement in your browser. Headlight Glare Guard, offline PWA, zero uploads, zero tracking.">
+<meta property="og:image" content="https://zehnix-clearroad.pages.dev/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZCR — Zehnix ClearRoad">
+<meta name="twitter:description" content="Free offline-first fog and low-light camera enhancer. Zero uploads, zero tracking.">
+<meta name="twitter:image" content="https://zehnix-clearroad.pages.dev/assets/share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://zehnix-clearroad.pages.dev/#site",
+      "url": "https://zehnix-clearroad.pages.dev/",
+      "name": "ZCR — Zehnix ClearRoad",
+      "alternateName": ["ZCR", "Zehnix ClearRoad", "Zehnix Fog Camera"],
+      "inLanguage": ["en", "ur"]
+    },
+    {
+      "@type": "WebApplication",
+      "name": "ZCR — Zehnix ClearRoad",
+      "alternateName": "ZCR",
+      "url": "https://zehnix-clearroad.pages.dev/",
+      "description": "Free offline-first fog and low-light road camera enhancer running on-device with WebGL and Headlight Glare Guard. Zero uploads and zero tracking.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Android, iOS",
+      "browserRequirements": "Requires a camera and WebGL",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "PKR" },
+      "image": "https://zehnix-clearroad.pages.dev/assets/share.jpg",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Zehnix",
+        "url": "https://zehnix-hub.pages.dev/"
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #0B0713;
+    --surface: #130E1F;
+    --surface-2: rgba(19, 14, 31, 0.90);
+    --surface-glass: rgba(11, 7, 19, 0.72);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(167, 139, 250, 0.38);
+    --txt: #EDE7F6;
+    --txt-2: #B6ACC7;
+    --txt-3: #8F83A4;
+    --violet: #7C3AED;
+    --violet-b: #A78BFA;
+    --violet-d: #4C1D95;
+    --amber: #FFB300;
+    --amber-soft: rgba(255, 179, 0, 0.14);
+    --amber-border: rgba(255, 179, 0, 0.38);
+    --danger: #FF7A7A;
+    --ok: #34D399;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-canvas: 0;
+    --z-hud: 20;
+    --z-panel: 40;
+    --z-start: 60;
+    --z-modal: 100;
+    --z-toast: 140;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--txt);
+    overflow: hidden;
+    color-scheme: dark;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.08s !important; animation-duration: 0.08s !important; }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--violet-b);
+    outline-offset: 2px;
+  }
+
+  /* Live canvas */
+  #cv {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #07050C;
+    touch-action: none;
+    z-index: var(--z-canvas);
+  }
+  #vid { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  /* Buttons */
+  button {
+    font: inherit;
+    color: var(--txt);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    min-height: 44px;
+    padding: 8px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: transform 130ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), opacity 220ms var(--ease-out);
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.48; cursor: not-allowed; }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    button.on:hover:not(:disabled) { filter: brightness(1.06); }
+  }
+  button.on {
+    background: var(--amber);
+    color: #0B0713;
+    border-color: var(--amber);
+    font-weight: 700;
+  }
+  button.v-on {
+    background: var(--violet);
+    color: #FFFFFF;
+    border-color: var(--violet-b);
+    font-weight: 600;
+  }
+
+  /* Compare handle overlay */
+  #splitHud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+  #splitHud.live { display: block; }
+  .split-badge {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 70px);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: rgba(11, 7, 19, 0.78);
+    border: 1px solid var(--border);
+    color: var(--txt);
+    backdrop-filter: blur(8px);
+    transition: opacity 220ms var(--ease-out);
+  }
+  #lblOrig { left: calc(env(safe-area-inset-left) + 12px); }
+  #lblEnh { right: calc(env(safe-area-inset-right) + 12px); color: var(--amber); border-color: var(--amber-border); }
+  #splitHandle {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(11, 7, 19, 0.86);
+    border: 2px solid var(--txt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--txt);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Top HUD bar */
+  #bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: var(--z-hud);
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    overflow-x: auto;
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 10px calc(env(safe-area-inset-left) + 10px);
+    background: linear-gradient(180deg, rgba(11, 7, 19, 0.88) 0%, rgba(11, 7, 19, 0.45) 70%, rgba(11, 7, 19, 0) 100%);
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+    scrollbar-width: none;
+  }
+  #bar::-webkit-scrollbar { display: none; }
+  #bar .sep { width: 1px; height: 24px; background: rgba(255, 255, 255, 0.16); flex: none; margin: 0 2px; }
+  #bar button {
+    font-size: 13.5px;
+    padding: 0 12px;
+    backdrop-filter: blur(8px);
+    flex: none;
+  }
+  #bBack {
+    width: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #fps {
+    margin-left: auto;
+    color: var(--violet-b);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 0 8px;
+    flex: none;
+    text-shadow: 0 1px 4px #000;
+  }
+  .hud-hidden { opacity: 0 !important; pointer-events: none !important; }
+
+  /* Bottom floating action dock */
+  #dock {
+    position: fixed;
+    right: calc(env(safe-area-inset-right) + 12px);
+    bottom: calc(env(safe-area-inset-bottom) + 12px);
+    z-index: var(--z-hud);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 240ms var(--ease-out);
+  }
+  #dock.live { display: flex; }
+  #dock .icon-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-glass);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    color: var(--txt);
+  }
+  #dock #bSnap {
+    background: rgba(124, 58, 237, 0.88);
+    border-color: var(--violet-b);
+    color: #FFFFFF;
+  }
+
+  /* Tune Drawer */
+  #tune {
+    position: fixed;
+    right: calc(env(safe-area-inset-right) + 10px);
+    top: calc(env(safe-area-inset-top) + 64px);
+    z-index: var(--z-panel);
+    width: min(332px, calc(100vw - 20px));
+    max-height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 140px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    backdrop-filter: blur(16px);
+    display: none;
+  }
+  #tune.open { display: block; }
+  .tune-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tune-head strong { font-size: 14.5px; color: var(--txt); }
+  #bReset {
+    min-height: 36px;
+    padding: 4px 11px;
+    font-size: 12.5px;
+    color: var(--violet-b);
+    border-color: var(--border-strong);
+    background: rgba(124, 58, 237, 0.14);
+  }
+  .tune-section {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--txt-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 14px 0 6px;
+  }
+  #tune label.sl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 8px;
+    margin: 8px 0 11px;
+    font-size: 13px;
+    color: var(--txt-2);
+  }
+  #tune label.sl span.v {
+    color: var(--amber);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  #tune input[type=range] {
+    grid-column: 1 / 3;
+    width: 100%;
+    height: 28px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+  .tune-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--txt-2);
+  }
+  .tune-toggle select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--txt);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-height: 36px;
+  }
+  .tune-toggle input[type=checkbox] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--violet-b);
+    cursor: pointer;
+  }
+  #tuneCredit {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--txt-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #tuneCredit a { color: var(--violet-b); text-decoration: none; font-weight: 600; }
+
+  /* Start screen */
+  #start {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-start);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: 14px;
+    text-align: center;
+    padding: calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 26px) calc(env(safe-area-inset-left) + 20px);
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 8%, rgba(109, 40, 217, 0.28) 0%, rgba(11, 7, 19, 0) 68%),
+      radial-gradient(ellipse 70% 45% at 50% 95%, rgba(255, 179, 0, 0.12) 0%, rgba(11, 7, 19, 0) 65%),
+      var(--bg);
+  }
+  #start > * { flex: none; }
+  .brand-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--txt-2);
+    font-size: 12.5px;
+    text-decoration: none;
+  }
+  .brand-top strong { color: var(--violet-b); font-weight: 600; }
+  .hero-logo {
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    box-shadow: 0 12px 34px rgba(109, 40, 217, 0.34);
+  }
+  #start h1 {
+    margin: 0;
+    font-size: clamp(28px, 6.5vw, 40px);
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    color: var(--txt);
+  }
+  #start h1 span { color: var(--violet-b); font-weight: 600; }
+  .hero-sub {
+    margin: 0;
+    max-width: 440px;
+    color: var(--txt-2);
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .hero-ur {
+    margin: -6px 0 0;
+    max-width: 440px;
+    color: var(--txt-2);
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .safety-box {
+    max-width: 440px;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--amber-border);
+    background: var(--amber-soft);
+    color: #FFE082;
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .safety-box b { color: #FFC107; }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 440px;
+  }
+  #bStart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 28px;
+    font-size: 16.5px;
+    font-weight: 700;
+    border-radius: 14px;
+    background: var(--amber);
+    color: #0B0713;
+    border: 1px solid var(--amber);
+    flex: 1 1 210px;
+    max-width: 300px;
+  }
+  #bInstall {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 52px;
+    padding: 12px 18px;
+    font-size: 14.5px;
+    font-weight: 600;
+    border-radius: 14px;
+    background: rgba(124, 58, 237, 0.22);
+    border: 1px solid var(--border-strong);
+    color: var(--txt);
+  }
+  #bInstall.show { display: inline-flex; }
+  #camhint { font-size: 13px; color: var(--txt-2); margin-top: -4px; line-height: 1.5; }
+  #camhint [lang="ur"] { display: inline-block; line-height: 1.8; }
+  .link-btn {
+    background: none;
+    border: 0;
+    color: var(--violet-b);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 14.5px;
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+  #err { color: var(--danger); max-width: 440px; font-size: 14px; min-height: 1.2em; }
+  .feature-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 460px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--txt-2);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+  }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .chip-dot.amb { background: var(--amber); }
+  .chip-dot.vio { background: var(--violet-b); }
+
+  /* Camera permission help card */
+  #camhelp {
+    display: none;
+    max-width: 440px;
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+  #camhelp h2 { margin: 0 0 6px; font-size: 18px; color: var(--amber); }
+  #camhelp p { margin: 0 0 10px; color: var(--txt-2); font-size: 14px; }
+  #camhelp ol { margin: 8px 0 12px; padding-left: 20px; }
+  #camhelp li { margin: 0 0 10px; font-size: 14px; }
+  #camhelp .ur { display: block; color: var(--txt-2); font-size: 14.5px; line-height: 1.85; margin-top: 2px; }
+  #camhelp .tip { font-size: 12.5px; color: var(--txt-3); margin: 10px 0 0; }
+  #camhelp #bAgain { width: 100%; margin-top: 6px; background: var(--amber); color: #0B0713; border-color: var(--amber); font-weight: 700; }
+  #start.help > *:not(.hero-logo):not(h1):not(.safety-box):not(#camhelp) { display: none; }
+  #start.help #camhelp { display: block; }
+
+  /* About / FAQ section on start screen */
+  #about {
+    width: 100%;
+    max-width: 460px;
+    text-align: left;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+  #about h2 { font-size: 16px; color: var(--violet-b); margin: 14px 0 6px; }
+  #about details { border-bottom: 1px solid var(--border); padding: 11px 0; }
+  #about summary { cursor: pointer; color: var(--txt); font-weight: 600; font-size: 14px; }
+  #about details p { margin: 8px 0 2px; color: var(--txt-2); font-size: 13.5px; line-height: 1.55; }
+  #about details p[lang="ur"] { line-height: 1.85; font-size: 14.5px; }
+  .foot-brand {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--txt-3);
+    text-align: center;
+  }
+  .foot-brand a { color: var(--violet-b); text-decoration: none; font-weight: 600; }
+
+  /* Info modal */
+  #info {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: none;
+    align-items: safe center;
+    justify-content: center;
+    overflow-y: auto;
+    touch-action: pan-y;
+    background: rgba(7, 5, 12, 0.80);
+    backdrop-filter: blur(8px);
+    padding: 16px;
+  }
+  #info.open { display: flex; }
+  #info .box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 18px 18px;
+    text-align: center;
+  }
+  #bInfoX {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--txt-2);
+  }
+  #info .modal-logo { width: 60px; height: 60px; border-radius: 15px; margin-bottom: 8px; }
+  #info h2 { margin: 0 0 6px; font-size: 21px; color: var(--txt); }
+  #info h2 span { color: var(--violet-b); }
+  #info p { margin: 0 0 12px; color: var(--txt-2); font-size: 14px; line-height: 1.5; }
+  #info p[lang="ur"] { font-size: 15px; line-height: 1.85; }
+  .hub-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--txt);
+    text-align: left;
+    background: rgba(124, 58, 237, 0.14);
+    border: 1px solid var(--border-strong);
+    margin: 8px 0 12px;
+  }
+  .hub-card img { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+  .hub-card div { flex: 1; min-width: 0; line-height: 1.25; }
+  .hub-card small { display: block; font-size: 11px; color: var(--txt-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hub-card b { display: block; font-size: 14.5px; color: var(--txt); }
+  .hub-card span.go {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--violet);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .modal-meta { font-size: 12px; color: var(--txt-3); margin: 4px 0 0; }
+  #bInstallModal {
+    width: 100%;
+    margin: 4px 0 10px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 179, 0, 0.14);
+    border-color: var(--amber-border);
+    color: #FFE082;
+    font-weight: 600;
+  }
+  #bInstallModal.show { display: inline-flex; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom) + 74px);
+    transform: translate(-50%, 10px);
+    z-index: var(--z-toast);
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(19, 14, 31, 0.94);
+    border: 1px solid var(--border-strong);
+    color: var(--txt);
+    font-size: 13.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 420px) {
+    #tune { left: 10px; right: 10px; width: auto; }
+    #bar button { padding: 0 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Live enhanced camera preview"></canvas>
+<video id="vid" playsinline muted autoplay></video>
+<input id="file" type="file" accept="image/*" hidden>
+
+<!-- Compare split labels & handle -->
+<div id="splitHud" aria-hidden="true">
+  <span class="split-badge" id="lblOrig">Original</span>
+  <span class="split-badge" id="lblEnh" translate="no">ZCR</span>
+  <div id="splitHandle">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l-6-6 6-6"/><path d="M15 6l6 6-6 6"/></svg>
+  </div>
+</div>
+
+<!-- Top Live HUD Bar -->
+<nav id="bar" class="hud-hidden" aria-label="Camera enhancement modes">
+  <button id="bBack" title="Stop camera and return" aria-label="Stop camera and return">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button data-preset="light">Light fog</button>
+  <button data-preset="dense">Dense fog</button>
+  <button data-preset="lane">Lane assist</button>
+  <button data-preset="night">Night boost</button>
+  <button data-preset="toon">Cartoon</button>
+  <button data-preset="off">Off</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button id="bCompare">Compare</button>
+  <button id="bTune">Tune</button>
+  <button id="bFull">Fullscreen</button>
+  <button id="bPhoto" title="Test with a photo">Photo</button>
+  <span id="fps" aria-label="Frames per second">-- fps</span>
+</nav>
+
+<!-- Tune Drawer -->
+<aside id="tune" aria-label="Image enhancement controls">
+  <div class="tune-head">
+    <strong>Image Controls</strong>
+    <button id="bReset" type="button">Reset preset</button>
+  </div>
+  <div id="sliderHost"></div>
+  <div id="hwHost" style="display:none">
+    <div class="tune-section">Camera Hardware</div>
+    <div id="hwSliders"></div>
+  </div>
+  <div class="tune-section">Quality &amp; Export</div>
+  <label class="tune-toggle" for="selRes">
+    <span>Processing resolution</span>
+    <select id="selRes">
+      <option value="1280">1280px (Fast HD)</option>
+      <option value="1920">1920px (Full HD)</option>
+    </select>
+  </label>
+  <label class="tune-toggle" for="chkWm">
+    <span>Watermark on saved snapshot</span>
+    <input id="chkWm" type="checkbox" checked>
+  </label>
+  <div id="tuneCredit">
+    <span translate="no">ZCR · Zehnix ClearRoad</span>
+    <a href="https://zehnix-hub.pages.dev/" target="_blank" rel="noopener">Zehnix Hub</a>
+  </div>
+</aside>
+
+<!-- Bottom-right Action Cluster -->
+<div id="dock">
+  <button id="bSwitch" class="icon-btn" title="Switch camera lens" aria-label="Switch camera lens">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+  </button>
+  <button id="bSnap" class="icon-btn" title="Save snapshot" aria-label="Save snapshot">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </button>
+  <button id="bInfo" class="icon-btn" aria-label="About ZCR">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg>
+  </button>
+</div>
+
+<!-- Info Modal -->
+<div id="info" role="dialog" aria-modal="true" aria-labelledby="infoT">
+  <div class="box">
+    <button id="bInfoX" aria-label="Close">&times;</button>
+    <img class="modal-logo" src="./assets/zcr-icon.svg" alt="" width="60" height="60">
+    <h2 id="infoT" translate="no">ZCR <span>Zehnix ClearRoad</span></h2>
+    <p>Real-time fog and low-light camera enhancer running completely offline on your phone. Your video never leaves your device.</p>
+    <p lang="ur" dir="rtl">دھند اور کم روشنی میں سڑک کو واضح دیکھنے کا کیمرہ۔ مکمل طور پر آف لائن اور آپ کی ویڈیو صرف آپ کے فون میں رہتی ہے۔</p>
+    <button id="bInstallModal" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Install ZCR App (Offline)
+    </button>
+    <a class="hub-card" href="https://zehnix-hub.pages.dev/" target="_blank" rel="noopener">
+      <img src="./assets/zcr-icon.svg" alt="" width="38" height="38">
+      <div>
+        <small>Part of</small>
+        <b translate="no">Zehnix Hub</b>
+      </div>
+      <span class="go">Visit</span>
+    </a>
+    <p class="modal-meta">Zero uploads · Zero tracking · Zero ads · MIT License</p>
+  </div>
+</div>
+
+<!-- Start Screen -->
+<main id="start">
+  <a class="brand-top" href="https://zehnix-hub.pages.dev/" target="_blank" rel="noopener" translate="no">
+    <strong>Zehnix</strong> <span>·</span> ClearRoad Tools
+  </a>
+  <img class="hero-logo" src="./assets/zcr-icon.svg" alt="ZCR Zehnix ClearRoad logo" width="78" height="78">
+  <h1 translate="no">ZCR <span>ClearRoad</span></h1>
+  <p class="hero-sub">Live fog and night-road enhancement on your phone's camera with Headlight Glare Guard. Runs on-device in WebGL—no uploads, no tracking.</p>
+  <p class="hero-ur" lang="ur" dir="rtl">دھند اور کم روشنی میں سڑک، لین اور گاڑیوں کو زیادہ واضح دیکھیں — بغیر انٹرنیٹ، مکمل پرائیویسی کے ساتھ۔</p>
+
+  <div class="safety-box">
+    <b>Safety notice:</b> Use only with a passenger or a stable dashboard mount. The driver should never hold or stare at the phone screen while driving.
+  </div>
+
+  <div class="cta-row">
+    <button id="bStart" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h3.2L9 5h6l1.8 2.5H20A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
+      <span id="bStartText">Start camera</span>
+    </button>
+    <button id="bInstall" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Install PWA
+    </button>
+  </div>
+
+  <div id="camhint">Your phone will ask for camera access. Tap <b>Allow</b>. <span lang="ur" dir="rtl">کیمرے کی اجازت مانگی جائے تو <b>Allow</b> دبائیں۔</span></div>
+  <div id="camhelp" role="alert"></div>
+  <button class="link-btn" id="bTest" type="button">Or test with a photo from your device</button>
+  <div id="err" role="alert" aria-live="polite"></div>
+
+  <div class="feature-strip" aria-label="Key capabilities">
+    <span class="chip"><span class="chip-dot amb"></span>Headlight Glare Guard</span>
+    <span class="chip"><span class="chip-dot"></span>Zero Tracking</span>
+    <span class="chip"><span class="chip-dot vio"></span>Offline PWA</span>
+  </div>
+
+  <section id="about" aria-label="About and frequently asked questions">
+    <h2>How ZCR helps in fog</h2>
+    <p style="margin:0;color:var(--txt-2);font-size:13.5px;line-height:1.55;">ZCR estimates local haze density, lifts suppressed contrast, suppresses oncoming LED headlight spikes, and highlights faint lane edges—all on your phone's GPU.</p>
+    <h2 lang="ur" dir="rtl" style="margin-top:16px;">دھند میں کیسے مدد کرتا ہے؟</h2>
+    <p lang="ur" dir="rtl" style="margin:0;color:var(--txt-2);font-size:14.5px;line-height:1.85;">یہ آپ کے فون کے GPU پر دھند کی تہہ کم کرتا ہے، ہیڈلائٹ کی چکاچوند کو کنٹرول کرتا ہے اور سڑک کے کنارے و لین مارکنگ کو بہتر دکھاتا ہے۔</p>
+
+    <h2>Questions</h2>
+    <details>
+      <summary>Does it work offline on motorways and highways?</summary>
+      <p>Yes. Once opened or installed to your home screen, ZCR caches its full app locally and runs completely offline without mobile data.</p>
+    </details>
+    <details>
+      <summary>Can it see through completely blind, zero-visibility fog?</summary>
+      <p>No camera filter can invent details the lens did not capture. ZCR enhances faint existing contrast—always drive slowly, use fog lights, and keep a safe distance.</p>
+    </details>
+    <details>
+      <summary>Does it upload video or track me?</summary>
+      <p>Never. There are no analytics scripts, no ads, and no backend servers. Every frame stays in memory on your device.</p>
+    </details>
+    <details>
+      <summary>How do the Compare slider and Snapshot work?</summary>
+      <p>Tap <b>Compare</b> in the top bar and drag the circular handle left or right to compare Original vs ZCR. Tap the camera button at the bottom right to save a high-res snapshot directly to your phone.</p>
+    </details>
+    <div class="foot-brand">
+      Built by <a href="https://zehnix-hub.pages.dev/" target="_blank" rel="noopener" translate="no">Zehnix</a> · Free &amp; Open Source (MIT License)
+    </div>
+  </section>
+</main>
+
+<!-- Non-blocking toast -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+// ---------- Service Worker & PWA Install ----------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+var deferredPrompt = null;
+var bInstall = document.getElementById('bInstall');
+var bInstallModal = document.getElementById('bInstallModal');
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  bInstall.classList.add('show');
+  bInstallModal.classList.add('show');
+});
+function runInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function () {
+    deferredPrompt = null;
+    bInstall.classList.remove('show');
+    bInstallModal.classList.remove('show');
+  });
+}
+bInstall.addEventListener('click', runInstall);
+bInstallModal.addEventListener('click', runInstall);
+
+// ---------- Presets & settings ----------
+var PARAMS = [
+  { k:'omega',  name:'Haze removal (omega)',          min:0,    max:1,    step:0.01 },
+  { k:'cgain',  name:'Max contrast gain',             min:1,    max:10,   step:0.1  },
+  { k:'flat',   name:'Flatten brightness',            min:0,    max:1,    step:0.01 },
+  { k:'glare',  name:'Headlight glare guard',         min:0,    max:1,    step:0.01 },
+  { k:'expo',   name:'Exposure',                      min:0.5,  max:3,    step:0.01 },
+  { k:'gam',    name:'Gamma',                         min:0.4,  max:1.6,  step:0.01 },
+  { k:'nr',     name:'Temporal denoise',              min:0,    max:0.95, step:0.01 },
+  { k:'dn',     name:'Spatial denoise',               min:0,    max:1,    step:0.01 },
+  { k:'edge',   name:'Lane / edge highlight',         min:0,    max:1,    step:0.01 },
+  { k:'mono',   name:'Monochrome',                    min:0,    max:1,    step:0.01 },
+  { k:'toon',   name:'Cartoon mode (0 = off, 1 = on)',min:0,    max:1,    step:1    },
+  { k:'levels', name:'Cartoon tone levels',           min:2,    max:10,   step:1    },
+  { k:'ink',    name:'Cartoon outline strength',      min:0,    max:1,    step:0.01 },
+  { k:'abst',   name:'Cartoon smoothing',             min:0,    max:1,    step:0.01 }
+];
+var TOON_OFF = { toon:0, levels:5, ink:0.9, abst:0.55 };
+var PRESETS = {
+  light: { omega:0.62, cgain:2.6, flat:0.32, glare:0.30, expo:1.10, gam:0.95, nr:0.30, dn:0.30, edge:0,    mono:0 },
+  dense: { omega:0.88, cgain:5.2, flat:0.55, glare:0.55, expo:1.25, gam:0.85, nr:0.40, dn:0.52, edge:0,    mono:0 },
+  lane:  { omega:0.88, cgain:6.0, flat:0.60, glare:0.50, expo:1.20, gam:0.85, nr:0.45, dn:0.62, edge:0.88, mono:1 },
+  night: { omega:0.34, cgain:3.2, flat:0.70, glare:0.75, expo:1.78, gam:0.70, nr:0.48, dn:0.68, edge:0,    mono:0 },
+  toon:  { omega:0.88, cgain:4.0, flat:0.60, glare:0.45, expo:1.20, gam:0.85, nr:0.58, dn:0.58, edge:0.75, mono:0,
+           toon:1, levels:5, ink:0.9, abst:0.55 },
+  off:   { omega:0,    cgain:1,   flat:0,    glare:0,    expo:1,    gam:1,    nr:0,    dn:0,    edge:0,    mono:0 }
+};
+['light','dense','lane','night','off'].forEach(function (k) {
+  PRESETS[k] = Object.assign({}, TOON_OFF, PRESETS[k]);
+});
+
+var STORE = 'zcr.zehnix.v1';
+var state = {
+  preset: 'dense',
+  p: Object.assign({}, PRESETS.dense),
+  compare: false,
+  split: 0.5,
+  maxRes: 1280,
+  watermark: true
+};
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (saved && saved.p) {
+    state.preset = saved.preset || 'custom';
+    PARAMS.forEach(function (d) { if (typeof saved.p[d.k] === 'number') state.p[d.k] = saved.p[d.k]; });
+    if (typeof saved.split === 'number') state.split = Math.min(1, Math.max(0, saved.split));
+    if (saved.maxRes === 1920 || saved.maxRes === 1280) state.maxRes = saved.maxRes;
+    if (typeof saved.watermark === 'boolean') state.watermark = saved.watermark;
+  }
+} catch (e) {}
+
+// Apply PWA shortcut ?preset=...
+try {
+  var qp = new URLSearchParams(location.search).get('preset');
+  if (qp && PRESETS[qp]) {
+    state.preset = qp;
+    state.p = Object.assign({}, PRESETS[qp]);
+  }
+} catch (e) {}
+
+function save() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      preset: state.preset, p: state.p, split: state.split,
+      maxRes: state.maxRes, watermark: state.watermark
+    }));
+  } catch (e) {}
+}
+
+// ---------- DOM ----------
+var $ = function (id) { return document.getElementById(id); };
+var cv = $('cv'), vid = $('vid'), bar = $('bar'), tune = $('tune'), startEl = $('start');
+var errEl = $('err'), fileIn = $('file'), fpsEl = $('fps'), dock = $('dock');
+var splitHud = $('splitHud'), splitHandle = $('splitHandle'), lblOrig = $('lblOrig'), lblEnh = $('lblEnh');
+var toastEl = $('toast'), selRes = $('selRes'), chkWm = $('chkWm');
+var uiVisible = true, appLive = false, hideTimer = null, toastTimer = null;
+
+selRes.value = String(state.maxRes);
+chkWm.checked = state.watermark;
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+}
+
+// ---------- WebGL setup ----------
+var gl = cv.getContext('webgl', {
+  alpha: false, antialias: false, depth: false, stencil: false,
+  preserveDrawingBuffer: false, powerPreference: 'high-performance'
+}) || cv.getContext('experimental-webgl');
+if (!gl) { errEl.textContent = 'WebGL is not available on this device or browser.'; }
+
+var VS = 'attribute vec2 p; varying vec2 v; void main(){ v = p*0.5+0.5; gl_Position = vec4(p,0.0,1.0); }';
+var HEAD = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;\n' +
+  'float lum(vec3 c){ return dot(c, vec3(0.299,0.587,0.114)); }\n';
+
+var FS_ACC = HEAD +
+  'uniform sampler2D uFrame, uPrev; uniform float uK;\n' +
+  'void main(){ vec3 f = texture2D(uFrame, v).rgb; vec3 a = texture2D(uPrev, v).rgb;\n' +
+  '  gl_FragColor = vec4(mix(a, f, uK), 1.0); }';
+
+var FS_DOWN1 = HEAD +
+  'uniform sampler2D uSrc; uniform vec2 uTs;\n' +
+  'void main(){ float d = 0.0, l = 0.0;\n' +
+  '  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {\n' +
+  '    vec2 o = (vec2(float(i), float(j)) - 1.5) * 2.0;\n' +
+  '    vec3 c = texture2D(uSrc, v + o*uTs).rgb;\n' +
+  '    d += min(c.r, min(c.g, c.b)); l += lum(c); }\n' +
+  '  gl_FragColor = vec4(d/16.0, l/16.0, 0.0, 1.0); }';
+
+var FS_DOWN2 = HEAD +
+  'uniform sampler2D uSrc, uMean; uniform vec2 uTs;\n' +
+  'void main(){ float s = 0.0;\n' +
+  '  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {\n' +
+  '    vec2 uv = v + (vec2(float(i), float(j)) - 1.5) * 2.0 * uTs;\n' +
+  '    s += abs(lum(texture2D(uSrc, uv).rgb) - texture2D(uMean, uv).g); }\n' +
+  '  gl_FragColor = vec4(clamp(s/16.0*4.0, 0.0, 1.0), 0.0, 0.0, 1.0); }';
+
+var FS_BLUR = HEAD +
+  'uniform sampler2D uSrc; uniform vec2 uDir;\n' +
+  'void main(){\n' +
+  '  vec4 c = texture2D(uSrc, v) * 0.2270270;\n' +
+  '  c += texture2D(uSrc, v + uDir*1.3846) * 0.3162162; c += texture2D(uSrc, v - uDir*1.3846) * 0.3162162;\n' +
+  '  c += texture2D(uSrc, v + uDir*3.2308) * 0.0702703; c += texture2D(uSrc, v - uDir*3.2308) * 0.0702703;\n' +
+  '  gl_FragColor = c; }';
+
+// Upgraded FS_FINAL with Headlight Glare Guard (soft knee roll-off on blown highlights)
+var FS_FINAL = HEAD +
+  'uniform sampler2D uAcc, uRaw, uMean, uDev; uniform vec2 uTs; uniform float uA;\n' +
+  'uniform float p_omega, p_cgain, p_flat, p_glare, p_expo, p_gam, p_dn, p_edge, p_mono;\n' +
+  'uniform float uCompare, uSplit, uLineW;\n' +
+  'float L(vec2 o){ return lum(texture2D(uAcc, v + o*uTs).rgb); }\n' +
+  'void main(){\n' +
+  '  if (uCompare > 0.5) {\n' +
+  '    if (abs(v.x - uSplit) < uLineW) { gl_FragColor = vec4(0.93, 0.91, 0.97, 1.0); return; }\n' +
+  '    if (v.x < uSplit) { gl_FragColor = vec4(texture2D(uRaw, v).rgb, 1.0); return; }\n' +
+  '  }\n' +
+  '  vec3 c = texture2D(uAcc, v).rgb;\n' +
+  '  vec3 I = c;\n' +
+  '  if (p_dn > 0.001) {\n' +
+  '    vec3 n = texture2D(uAcc, v + vec2( 2.0, 0.0)*uTs).rgb + texture2D(uAcc, v + vec2(-2.0, 0.0)*uTs).rgb\n' +
+  '           + texture2D(uAcc, v + vec2( 0.0, 2.0)*uTs).rgb + texture2D(uAcc, v + vec2( 0.0,-2.0)*uTs).rgb\n' +
+  '           + texture2D(uAcc, v + vec2( 1.0, 1.0)*uTs).rgb + texture2D(uAcc, v + vec2(-1.0, 1.0)*uTs).rgb\n' +
+  '           + texture2D(uAcc, v + vec2( 1.0,-1.0)*uTs).rgb + texture2D(uAcc, v + vec2(-1.0,-1.0)*uTs).rgb;\n' +
+  '    I = mix(c, n/8.0, p_dn*0.7);\n' +
+  '  }\n' +
+  '  float Y = lum(I);\n' +
+  '  vec3 chroma = clamp(I / max(Y, 0.02), 0.0, 2.0);\n' +
+  '  vec4 m = texture2D(uMean, v);\n' +
+  '  float dark = m.r, mean = m.g;\n' +
+  '  float dev = texture2D(uDev, v).r / 4.0;\n' +
+  '  float t = clamp(1.0 - p_omega*dark/uA, 0.12, 1.0);\n' +
+  '  float J = (Y - uA)/t + uA;\n' +
+  '  float mJ = (mean - uA)/t + uA;\n' +
+  '  float dJ = dev/t;\n' +
+  '  float lit = smoothstep(0.025, 0.12, mean);\n' +
+  '  float g = mix(1.0, clamp(0.075/(dJ + 0.004), 1.0, p_cgain), lit);\n' +
+  '  // Headlight glare guard: dampen gain inside intense bright headlight blooms\n' +
+  '  float bloom = smoothstep(0.68, 0.96, Y);\n' +
+  '  g = mix(g, min(g, 1.0), bloom * p_glare);\n' +
+  '  float mOut = mix(mJ, 0.42, p_flat*lit);\n' +
+  '  float Yo = mOut + (J - mJ)*g;\n' +
+  '  // Soft knee highlight compression so oncoming LEDs never clip harshly\n' +
+  '  float rawE = Yo * p_expo;\n' +
+  '  float knee = rawE / (1.0 + max(rawE - 0.65, 0.0) * (1.45 * p_glare));\n' +
+  '  float Yt = mix(clamp(rawE, 0.0, 1.0), clamp(knee, 0.0, 1.0), p_glare);\n' +
+  '  vec3 K = Yt * mix(vec3(1.0), chroma, 0.46*(1.0 - p_mono));\n' +
+  '  K = pow(clamp(K, 0.0, 1.0), vec3(p_gam));\n' +
+  '  if (p_edge > 0.001) {\n' +
+  '    float s = 1.5;\n' +
+  '    float tl = L(vec2(-s, s)), tc = L(vec2(0.0, s)), tr = L(vec2(s, s));\n' +
+  '    float ml = L(vec2(-s, 0.0)),                       mr = L(vec2(s, 0.0));\n' +
+  '    float bl = L(vec2(-s,-s)), bc = L(vec2(0.0,-s)), br = L(vec2(s,-s));\n' +
+  '    float gx = (tr + 2.0*mr + br) - (tl + 2.0*ml + bl);\n' +
+  '    float gy = (tl + 2.0*tc + tr) - (bl + 2.0*bc + br);\n' +
+  '    float mag = length(vec2(gx, gy)) * g;\n' +
+  '    float e = smoothstep(0.16, 0.45, mag) * lit;\n' +
+  '    K = mix(K, vec3(1.0, 0.78, 0.12), e*p_edge);\n' +
+  '  }\n' +
+  '  gl_FragColor = vec4(K, 1.0);\n' +
+  '}';
+
+// ---------- Cartoon shaders (1/2 res, high quality preserved) ----------
+var TOONHEAD = HEAD +
+  'vec2 gradDir(vec4 t){ float E = t.r, F = t.g*2.0 - 1.0, G = t.b;\n' +
+  '  float d = sqrt((E-G)*(E-G) + 4.0*F*F); float l1 = 0.5*(E + G + d);\n' +
+  '  vec2 g = vec2(l1 - G, F); float n = length(g);\n' +
+  '  if (n < 1e-4) return E >= G ? vec2(1.0, 0.0) : vec2(0.0, 1.0);\n' +
+  '  return g / n; }\n';
+
+var FS_COPY = HEAD + 'uniform sampler2D uSrc; void main(){ gl_FragColor = vec4(texture2D(uSrc, v).rgb, 1.0); }';
+
+var FS_ST = HEAD +
+  'uniform sampler2D uSrc; uniform vec2 uTs;\n' +
+  'float L(vec2 o){ return lum(texture2D(uSrc, v + o*uTs).rgb); }\n' +
+  'void main(){\n' +
+  '  float tl = L(vec2(-1.0, 1.0)), tc = L(vec2(0.0, 1.0)), tr = L(vec2(1.0, 1.0));\n' +
+  '  float ml = L(vec2(-1.0, 0.0)),                         mr = L(vec2(1.0, 0.0));\n' +
+  '  float bl = L(vec2(-1.0,-1.0)), bc = L(vec2(0.0,-1.0)), br = L(vec2(1.0,-1.0));\n' +
+  '  vec2 g = vec2((tr + 2.0*mr + br) - (tl + 2.0*ml + bl), (tl + 2.0*tc + tr) - (bl + 2.0*bc + br));\n' +
+  '  float m = length(g);\n' +
+  '  vec2 u = m > 1e-5 ? g/m * sqrt(clamp(m*4.0, 0.0, 1.0)) : vec2(0.0);\n' +
+  '  gl_FragColor = vec4(u.x*u.x, u.x*u.y*0.5 + 0.5, u.y*u.y, 1.0); }';
+
+var FS_BILAT = TOONHEAD +
+  'uniform sampler2D uSrc, uST; uniform vec2 uTs; uniform float uAlong, uSr;\n' +
+  'void main(){\n' +
+  '  vec2 g = gradDir(texture2D(uST, v));\n' +
+  '  vec2 d = uAlong > 0.5 ? vec2(-g.y, g.x) : g;\n' +
+  '  float st = uAlong > 0.5 ? 1.5 : 1.0, sig = uAlong > 0.5 ? 4.0 : 2.0;\n' +
+  '  float k = 1.0/(2.0*uSr*uSr);\n' +
+  '  vec3 c = texture2D(uSrc, v).rgb, s = c; float ws = 1.0;\n' +
+  '  for (int i = 1; i <= 5; i++) {\n' +
+  '    float x = float(i)*st; float wsp = exp(-x*x/(2.0*sig*sig));\n' +
+  '    vec3 a = texture2D(uSrc, v + d*x*uTs).rgb, b = texture2D(uSrc, v - d*x*uTs).rgb;\n' +
+  '    vec3 da = a - c, db = b - c;\n' +
+  '    float wa = wsp*exp(-dot(da, da)*k), wb = wsp*exp(-dot(db, db)*k);\n' +
+  '    s += a*wa + b*wb; ws += wa + wb; }\n' +
+  '  gl_FragColor = vec4(s/ws, 1.0); }';
+
+var FS_DOG = TOONHEAD +
+  'uniform sampler2D uSrc, uST; uniform vec2 uTs;\n' +
+  'float Ls(vec2 o){ return lum(texture2D(uSrc, v + o*uTs).rgb); }\n' +
+  'void main(){\n' +
+  '  vec2 g = gradDir(texture2D(uST, v));\n' +
+  '  float s1 = 0.0, w1 = 0.0, s2 = 0.0, w2 = 0.0;\n' +
+  '  for (int i = -5; i <= 5; i++) {\n' +
+  '    float x = float(i); float l = Ls(g*x);\n' +
+  '    float a = exp(-x*x*0.5), b = exp(-x*x/5.12);\n' +
+  '    s1 += l*a; w1 += a; s2 += l*b; w2 += b; }\n' +
+  '  float D = s1/w1 - s2/w2;\n' +
+  '  float L0 = Ls(vec2(0.0));\n' +
+  '  float r1 = min(L0 - Ls(g*2.5), L0 - Ls(-g*2.5));\n' +
+  '  float r2 = min(L0 - Ls(g*6.0), L0 - Ls(-g*6.0));\n' +
+  '  gl_FragColor = vec4(clamp(D*3.0 + 0.5, 0.0, 1.0), clamp(max(r1, r2)*2.0, 0.0, 1.0), 0.0, 1.0); }';
+
+var FS_FLOW = TOONHEAD +
+  'uniform sampler2D uSrc, uST; uniform vec2 uTs;\n' +
+  'void main(){\n' +
+  '  vec4 acc = texture2D(uSrc, v); float ws = 1.0;\n' +
+  '  vec2 g0 = gradDir(texture2D(uST, v)); vec2 t0 = vec2(-g0.y, g0.x);\n' +
+  '  for (int s = 0; s < 2; s++) {\n' +
+  '    vec2 p = v; vec2 t = s == 0 ? t0 : -t0;\n' +
+  '    for (int i = 1; i <= 8; i++) {\n' +
+  '      vec2 g = gradDir(texture2D(uST, p)); vec2 t2 = vec2(-g.y, g.x);\n' +
+  '      t = dot(t2, t) < 0.0 ? -t2 : t2;\n' +
+  '      p += t*uTs;\n' +
+  '      float x = float(i); float w = exp(-x*x/18.0);\n' +
+  '      acc += texture2D(uSrc, p)*w; ws += w; } }\n' +
+  '  gl_FragColor = acc/ws; }';
+
+var FS_TOON = HEAD +
+  'uniform sampler2D uBase, uEdge, uRaw;\n' +
+  'uniform float p_levels, p_ink, p_edge, p_mono, uCompare, uSplit, uLineW;\n' +
+  'void main(){\n' +
+  '  if (uCompare > 0.5) {\n' +
+  '    if (abs(v.x - uSplit) < uLineW) { gl_FragColor = vec4(0.93, 0.91, 0.97, 1.0); return; }\n' +
+  '    if (v.x < uSplit) { gl_FragColor = vec4(texture2D(uRaw, v).rgb, 1.0); return; }\n' +
+  '  }\n' +
+  '  vec3 c = texture2D(uBase, v).rgb; float L = lum(c);\n' +
+  '  vec3 ch = clamp(c/max(L, 0.02), 0.0, 2.0);\n' +
+  '  float f = L*p_levels;\n' +
+  '  float Lq = (floor(f) + smoothstep(0.3, 0.7, fract(f)))/p_levels;\n' +
+  '  vec3 col = Lq*mix(vec3(1.0), ch, 0.85*(1.0 - p_mono));\n' +
+  '  vec4 e = texture2D(uEdge, v);\n' +
+  '  float D = (e.r - 0.5)/3.0, R = e.g*0.5;\n' +
+  '  float ink = 1.0 - smoothstep(-0.025, -0.006, D);\n' +
+  '  col = mix(col, vec3(0.02, 0.02, 0.03), ink*p_ink);\n' +
+  '  float lane = smoothstep(0.03, 0.08, R);\n' +
+  '  col = mix(col, vec3(1.0, 0.80, 0.14), lane*p_edge);\n' +
+  '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0); }';
+
+function compile(type, src) {
+  var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Shader: ' + gl.getShaderInfoLog(s));
+  return s;
+}
+function program(fs) {
+  var pr = gl.createProgram();
+  gl.attachShader(pr, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(pr, 0, 'p');
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('Link: ' + gl.getProgramInfoLog(pr));
+  var u = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+  for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(pr, i); u[a.name] = gl.getUniformLocation(pr, a.name); }
+  return { pr: pr, u: u };
+}
+
+var P = {};
+if (gl) {
+  try {
+    P.acc = program(FS_ACC); P.down1 = program(FS_DOWN1); P.down2 = program(FS_DOWN2);
+    P.blur = program(FS_BLUR); P.fin = program(FS_FINAL);
+    P.copy = program(FS_COPY); P.st = program(FS_ST); P.bilat = program(FS_BILAT);
+    P.dog = program(FS_DOG); P.flow = program(FS_FLOW); P.toon = program(FS_TOON);
+  } catch (e) { errEl.textContent = e.message; gl = null; }
+}
+if (gl) {
+  var quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+}
+
+function newTex(w, h) {
+  var t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (w) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  return t;
+}
+function newTarget(w, h) {
+  var t = newTex(w, h), f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return { t: t, f: f, w: w, h: h };
+}
+function freeTarget(r) { if (r) { gl.deleteTexture(r.t); gl.deleteFramebuffer(r.f); } }
+
+var frameTex = gl ? newTex(0, 0) : null;
+var B = null, W = 0, H = 0, SW = 0, SH = 0, HW = 0, HH = 0;
+var BUFS = ['accA','accB','mean','meanT','dev','devT','enh','hA','hB','st','stT','e1','e2'];
+var resetAcc = true, airA = -1, frameNo = 0, pix = null;
+
+function alloc(w, h) {
+  if (B) BUFS.forEach(function (k) { freeTarget(B[k]); });
+  W = w; H = h;
+  SW = Math.max(1, Math.ceil(w / 8)); SH = Math.max(1, Math.ceil(h / 8));
+  HW = Math.max(1, Math.ceil(w / 2)); HH = Math.max(1, Math.ceil(h / 2));
+  B = {
+    accA: newTarget(W, H), accB: newTarget(W, H),
+    mean: newTarget(SW, SH), meanT: newTarget(SW, SH),
+    dev: newTarget(SW, SH), devT: newTarget(SW, SH),
+    enh: newTarget(W, H),
+    hA: newTarget(HW, HH), hB: newTarget(HW, HH),
+    st: newTarget(HW, HH), stT: newTarget(HW, HH),
+    e1: newTarget(HW, HH), e2: newTarget(HW, HH)
+  };
+  cv.width = W; cv.height = H;
+  pix = new Uint8Array(SW * SH * 4);
+  resetAcc = true;
+}
+
+function bindTex(unit, tex, loc) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.uniform1i(loc, unit);
+}
+function target(r) {
+  if (r) { gl.bindFramebuffer(gl.FRAMEBUFFER, r.f); gl.viewport(0, 0, r.w, r.h); }
+  else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); }
+}
+function draw() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+
+function blur2(a, tmp, passes) {
+  gl.useProgram(P.blur.pr);
+  for (var pass = 0; pass < (passes || 2); pass++) {
+    target(tmp); bindTex(0, a.t, P.blur.u.uSrc); gl.uniform2f(P.blur.u.uDir, 1 / a.w, 0); draw();
+    target(a);   bindTex(0, tmp.t, P.blur.u.uSrc); gl.uniform2f(P.blur.u.uDir, 0, 1 / a.h); draw();
+  }
+}
+
+function lineW() {
+  var r = cv.getBoundingClientRect();
+  var dispScale = Math.min((r.width || W) / W, (r.height || H) / H) || 1;
+  return Math.max(1, 1.5 / dispScale) / W;
+}
+
+function updateSplitHud() {
+  if (!state.compare || !appLive) {
+    splitHud.classList.remove('live');
+    return;
+  }
+  splitHud.classList.add('live');
+  var r = cv.getBoundingClientRect();
+  if (!W || !r.width) return;
+  var s = Math.min(r.width / W, r.height / H);
+  var dw = W * s, x0 = r.left + (r.width - dw) / 2;
+  var px = x0 + state.split * dw;
+  splitHandle.style.left = px + 'px';
+  splitHandle.style.top = (r.top + r.height / 2) + 'px';
+  lblOrig.style.opacity = uiVisible ? '1' : '0';
+  lblEnh.style.opacity = uiVisible ? '1' : '0';
+}
+
+function renderToon(p) {
+  var u;
+  gl.useProgram(P.copy.pr); target(B.hA); bindTex(0, B.enh.t, P.copy.u.uSrc); draw();
+  u = P.st.u; gl.useProgram(P.st.pr); target(B.st);
+  bindTex(0, B.hA.t, u.uSrc); gl.uniform2f(u.uTs, 1 / HW, 1 / HH); draw();
+  blur2(B.st, B.stT, 1);
+  u = P.bilat.u; gl.useProgram(P.bilat.pr);
+  gl.uniform2f(u.uTs, 1 / HW, 1 / HH); gl.uniform1f(u.uSr, 0.03 + 0.22 * p.abst);
+  for (var i = 0; i < 3; i++) {
+    target(B.hB); bindTex(0, B.hA.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform1f(u.uAlong, 0); draw();
+    target(B.hA); bindTex(0, B.hB.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform1f(u.uAlong, 1); draw();
+  }
+  u = P.dog.u; gl.useProgram(P.dog.pr); target(B.e1);
+  bindTex(0, B.hA.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform2f(u.uTs, 1 / HW, 1 / HH); draw();
+  u = P.flow.u; gl.useProgram(P.flow.pr); target(B.e2);
+  bindTex(0, B.e1.t, u.uSrc); bindTex(1, B.st.t, u.uST); gl.uniform2f(u.uTs, 1 / HW, 1 / HH); draw();
+  u = P.toon.u; gl.useProgram(P.toon.pr); target(null);
+  bindTex(0, B.hA.t, u.uBase); bindTex(1, B.e2.t, u.uEdge); bindTex(2, frameTex, u.uRaw);
+  gl.uniform1f(u.p_levels, Math.max(2, Math.round(p.levels)));
+  gl.uniform1f(u.p_ink, p.ink); gl.uniform1f(u.p_edge, p.edge); gl.uniform1f(u.p_mono, p.mono);
+  gl.uniform1f(u.uCompare, state.compare ? 1 : 0); gl.uniform1f(u.uSplit, state.split);
+  gl.uniform1f(u.uLineW, lineW());
+  draw();
+}
+
+// Upgraded Headlight-Resistant Airlight Estimator (96th percentile, trims saturated LED spikes)
+function estimateAirlight() {
+  target(B.mean);
+  gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.UNSIGNED_BYTE, pix);
+  var hist = new Uint32Array(256), n = SW * SH, glareCount = 0;
+  for (var i = 0; i < n; i++) {
+    var l = pix[i * 4 + 1];
+    hist[l]++;
+    if (l >= 248) glareCount++;
+  }
+  // If saturated pixels are small (<15% of frame), exclude them as oncoming headlights/streetlamps
+  var useTrim = glareCount < n * 0.15;
+  var topBin = useTrim ? 247 : 255;
+  var effTotal = useTrim ? Math.max(1, n - glareCount) : n;
+  var want = effTotal * 0.96, acc = 0, v = topBin;
+  for (var k = 0; k <= topBin; k++) {
+    acc += hist[k];
+    if (acc >= want) { v = k; break; }
+  }
+  var est = Math.max(0.25, v / 255);
+  airA = airA < 0 ? est : 0.82 * airA + 0.18 * est;
+}
+
+// ---------- Source handling ----------
+var source = null;
+function srcSize() {
+  if (!source) return null;
+  var w = source.videoWidth || source.naturalWidth || source.width;
+  var h = source.videoHeight || source.naturalHeight || source.height;
+  if (!w || !h) return null;
+  var s = Math.min(1, state.maxRes / Math.max(w, h));
+  return [Math.max(8, Math.round(w * s)), Math.max(8, Math.round(h * s))];
+}
+
+function render() {
+  var sz = srcSize();
+  if (!sz) return false;
+  if (source === vid && vid.readyState < 2) return false;
+  if (!B || sz[0] !== W || sz[1] !== H) alloc(sz[0], sz[1]);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, frameTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+
+  var p = state.p;
+  gl.useProgram(P.acc.pr);
+  target(B.accB);
+  bindTex(0, frameTex, P.acc.u.uFrame);
+  bindTex(1, B.accA.t, P.acc.u.uPrev);
+  gl.uniform1f(P.acc.u.uK, resetAcc ? 1 : 1 - p.nr);
+  draw();
+  var t = B.accA; B.accA = B.accB; B.accB = t;
+  resetAcc = false;
+  var acc = B.accA;
+
+  gl.useProgram(P.down1.pr);
+  target(B.mean);
+  bindTex(0, acc.t, P.down1.u.uSrc);
+  gl.uniform2f(P.down1.u.uTs, 1 / W, 1 / H);
+  draw();
+  blur2(B.mean, B.meanT);
+
+  gl.useProgram(P.down2.pr);
+  target(B.dev);
+  bindTex(0, acc.t, P.down2.u.uSrc);
+  bindTex(1, B.mean.t, P.down2.u.uMean);
+  gl.uniform2f(P.down2.u.uTs, 1 / W, 1 / H);
+  draw();
+  blur2(B.dev, B.devT);
+
+  // Throttled readPixels (every 18 frames) to avoid GPU pipeline sync stalls
+  if (airA < 0 || frameNo % 18 === 0) estimateAirlight();
+  frameNo++;
+
+  var f = P.fin, toon = p.toon > 0.5;
+  gl.useProgram(f.pr);
+  target(toon ? B.enh : null);
+  bindTex(0, acc.t, f.u.uAcc);
+  bindTex(1, frameTex, f.u.uRaw);
+  bindTex(2, B.mean.t, f.u.uMean);
+  bindTex(3, B.dev.t, f.u.uDev);
+  gl.uniform2f(f.u.uTs, 1 / W, 1 / H);
+  gl.uniform1f(f.u.uA, airA);
+  PARAMS.forEach(function (d) { if (f.u['p_' + d.k]) gl.uniform1f(f.u['p_' + d.k], p[d.k]); });
+  if (toon) gl.uniform1f(f.u.p_edge, 0);
+  gl.uniform1f(f.u.uCompare, state.compare && !toon ? 1 : 0);
+  gl.uniform1f(f.u.uSplit, state.split);
+  gl.uniform1f(f.u.uLineW, lineW());
+  draw();
+  if (toon) renderToon(p);
+  return true;
+}
+
+// ---------- Loop / FPS ----------
+var running = false, fpsCount = 0, fpsT = performance.now();
+function loop() {
+  requestAnimationFrame(loop);
+  if (!gl || !source || !appLive) return;
+  var ok = false;
+  try { ok = render(); } catch (e) { console.error(e); }
+  if (ok) fpsCount++;
+  var now = performance.now();
+  if (now - fpsT >= 1000) {
+    fpsEl.textContent = Math.round(fpsCount * 1000 / (now - fpsT)) + ' fps';
+    fpsCount = 0; fpsT = now;
+  }
+}
+function ensureLoop() { if (!running) { running = true; requestAnimationFrame(loop); } }
+
+function scheduleHide() {
+  clearTimeout(hideTimer);
+  if (!appLive || tune.classList.contains('open') || $('info').classList.contains('open')) return;
+  hideTimer = setTimeout(function () {
+    if (appLive && !tune.classList.contains('open') && !$('info').classList.contains('open')) showUI(false);
+  }, 5000);
+}
+
+function showUI(on) {
+  uiVisible = on;
+  bar.classList.toggle('hud-hidden', !on);
+  dock.classList.toggle('hud-hidden', !on);
+  if (!on && !tune.classList.contains('open')) tune.classList.remove('open');
+  updateSplitHud();
+  if (on) scheduleHide();
+}
+
+function enterApp() {
+  appLive = true;
+  startEl.style.display = 'none';
+  dock.classList.add('live');
+  showUI(true);
+  updateSplitHud();
+  ensureLoop();
+  wake();
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  vid.srcObject = null;
+  source = null;
+  appLive = false;
+  clearTimeout(hideTimer);
+  try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+  dock.classList.remove('live');
+  bar.classList.add('hud-hidden');
+  tune.classList.remove('open');
+  splitHud.classList.remove('live');
+  $('hwHost').style.display = 'none';
+  startEl.style.display = 'flex';
+  refreshButtons();
+  toast('Camera stopped');
+}
+
+// ---------- Camera & Hardware Controls ----------
+var stream = null, currentFacing = 'environment', currentDeviceId = null, videoDevices = [];
+var refused = false, camPerm = null;
+var iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+var CAM_FAIL = { NotAllowedError:'denied', SecurityError:'denied', NotFoundError:'not_found', OverconstrainedError:'not_found', NotReadableError:'busy', AbortError:'busy' };
+
+function step(en, ur) { return '<li>' + en + '<span class="ur" lang="ur" dir="rtl">' + ur + '</span></li>'; }
+function cameraHelp() {
+  var show = function (blocked) {
+    var h, again = '<button type="button" id="bAgain">Try again / دوبارہ کوشش کریں</button>';
+    if (!blocked) {
+      h = '<h2>Camera permission needed</h2><p>Tap the button below, then choose <b>Allow</b>.<span class="ur" lang="ur" dir="rtl">نیچے بٹن دبائیں اور <b>Allow</b> منتخب کریں۔</span></p>' + again;
+    } else {
+      h = '<h2>Camera is blocked</h2><p>Enable it in browser settings:<span class="ur" lang="ur" dir="rtl">براؤزر کی سیٹنگز میں کیمرہ آن کریں:</span></p><ol>' + (iOS
+        ? step('Tap the button beside the address bar, then <b>&hellip;</b> if shown.', 'ایڈریس بار کے ساتھ والا بٹن دبائیں، یا <b>&hellip;</b> مینیو کھولیں۔') +
+          step('Open <b>Website Settings</b> and set <b>Camera</b> to <b>Allow</b>.', '<b>Website Settings</b> میں <b>Camera</b> کو <b>Allow</b> کریں۔')
+        : step('Tap the settings/lock icon left of the site address.', 'اوپر ویب سائٹ ایڈریس کے بائیں طرف آئیکن دبائیں۔') +
+          step('Open <b>Permissions</b> and turn on <b>Camera</b>.', '<b>Permissions</b> کھول کر <b>Camera</b> آن کریں۔')) +
+        step('Return here and tap <b>Try again</b>.', 'واپس آ کر <b>Try again</b> دبائیں۔') + '</ol>' + again +
+        '<p class="tip">If opened inside another app (like WhatsApp), open this link in ' + (iOS ? 'Safari' : 'Chrome') + ' instead.</p>';
+    }
+    $('camhelp').innerHTML = h + '<p class="tip">Your video never leaves your phone.</p>';
+    $('bAgain').addEventListener('click', function () { $('bStart').click(); });
+    startEl.classList.add('help');
+    startEl.scrollTop = 0;
+  };
+  try {
+    navigator.permissions.query({ name: 'camera' }).then(function (p) {
+      show(p.state === 'denied');
+      if (!camPerm) {
+        camPerm = p;
+        p.onchange = function () { if (p.state === 'granted' && startEl.classList.contains('help')) $('bStart').click(); };
+      }
+    }, function () { show(true); });
+  } catch (e) { show(true); }
+}
+
+function buildHardwareControls(track) {
+  var hwHost = $('hwHost'), hwSliders = $('hwSliders');
+  hwSliders.innerHTML = '';
+  if (!track || typeof track.getCapabilities !== 'function') { hwHost.style.display = 'none'; return; }
+  var caps = {};
+  try { caps = track.getCapabilities() || {}; } catch (e) {}
+  var st = {};
+  try { st = track.getSettings() || {}; } catch (e) {}
+  var added = 0;
+
+  function addCap(key, label, defStep) {
+    var c = caps[key];
+    if (!c || typeof c.min !== 'number' || typeof c.max !== 'number' || c.max <= c.min) return;
+    added++;
+    var lab = document.createElement('label'); lab.className = 'sl';
+    var nm = document.createElement('span'); nm.textContent = label;
+    var val = document.createElement('span'); val.className = 'v';
+    var cur = typeof st[key] === 'number' ? st[key] : c.min;
+    val.textContent = cur.toFixed(1);
+    var inp = document.createElement('input');
+    inp.type = 'range'; inp.min = c.min; inp.max = c.max; inp.step = c.step || defStep; inp.value = cur;
+    inp.addEventListener('input', function () {
+      var v = parseFloat(inp.value);
+      val.textContent = v.toFixed(1);
+      var obj = {}; obj[key] = v;
+      track.applyConstraints({ advanced: [obj] }).catch(function () {});
+    });
+    lab.appendChild(nm); lab.appendChild(val); lab.appendChild(inp);
+    hwSliders.appendChild(lab);
+  }
+  addCap('zoom', 'Hardware zoom', 0.1);
+  addCap('exposureCompensation', 'Hardware exposure (EV)', 0.1);
+  hwHost.style.display = added > 0 ? 'block' : 'none';
+}
+
+var starting = false;
+function busy(on) {
+  starting = on;
+  $('bStart').disabled = on;
+  $('bStartText').textContent = on ? 'Starting camera\u2026' : 'Start camera';
+}
+
+function startCamera(opts) {
+  if (starting) return;
+  errEl.textContent = '';
+  startEl.classList.remove('help');
+  if (!gl) { errEl.textContent = 'WebGL is not available on this device or browser.'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    errEl.textContent = 'Camera API unavailable. Open over HTTPS in Chrome or Safari.'; return;
+  }
+  busy(true);
+  var videoConstraint = {
+    width: { ideal: 1920 },
+    height: { ideal: 1080 },
+    frameRate: { ideal: 30 }
+  };
+  if (opts && opts.deviceId) {
+    videoConstraint.deviceId = { exact: opts.deviceId };
+  } else {
+    videoConstraint.facingMode = { ideal: currentFacing };
+  }
+  navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false }).then(function (s) {
+    busy(false);
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = s;
+    vid.srcObject = s;
+    var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {});
+    var track = s.getVideoTracks()[0];
+    if (track) {
+      var set = track.getSettings ? track.getSettings() : {};
+      currentDeviceId = set.deviceId || null;
+      buildHardwareControls(track);
+    }
+    if (navigator.mediaDevices.enumerateDevices) {
+      navigator.mediaDevices.enumerateDevices().then(function (devs) {
+        videoDevices = devs.filter(function (d) { return d.kind === 'videoinput'; });
+      }).catch(function () {});
+    }
+    source = vid; resetAcc = true; airA = -1;
+    enterApp();
+    if (refused) toast('Camera active');
+  }).catch(function (e) {
+    busy(false);
+    var why = CAM_FAIL[e && e.name] || 'other';
+    if (why === 'denied') { refused = true; cameraHelp(); return; }
+    errEl.textContent = 'Could not start camera: ' + (e && (e.message || e.name) || e);
+  });
+}
+
+function switchCamera() {
+  if (source !== vid) { startCamera(); return; }
+  if (videoDevices.length > 1) {
+    var idx = videoDevices.findIndex(function (d) { return d.deviceId === currentDeviceId; });
+    var next = videoDevices[(idx + 1) % videoDevices.length];
+    startCamera({ deviceId: next.deviceId });
+    toast('Switched camera');
+  } else {
+    currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+    startCamera();
+    toast(currentFacing === 'user' ? 'Front camera' : 'Rear camera');
+  }
+}
+
+$('bStart').addEventListener('click', function () { startCamera(); });
+$('bBack').addEventListener('click', stopCamera);
+$('bSwitch').addEventListener('click', function () { switchCamera(); scheduleHide(); });
+
+// Hide 'tap Allow' hint if permission is already granted
+try {
+  navigator.permissions.query({ name: 'camera' }).then(function (p) {
+    if (p.state === 'granted') $('camhint').style.display = 'none';
+  }, function () {});
+} catch (e) {}
+
+// ---------- Photo test (with ObjectURL leak fix) ----------
+function pickPhoto() { fileIn.value = ''; fileIn.click(); }
+$('bTest').addEventListener('click', pickPhoto);
+$('bPhoto').addEventListener('click', function () { pickPhoto(); scheduleHide(); });
+fileIn.addEventListener('change', function () {
+  var f = fileIn.files && fileIn.files[0];
+  if (!f) return;
+  if (!gl) { errEl.textContent = 'WebGL is not available on this device or browser.'; return; }
+  var objUrl = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(objUrl);
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); stream = null; }); vid.srcObject = null; }
+    $('hwHost').style.display = 'none';
+    source = img; resetAcc = true; airA = -1;
+    enterApp();
+    toast('Photo loaded for testing');
+  };
+  img.onerror = function () {
+    URL.revokeObjectURL(objUrl);
+    errEl.textContent = 'Could not read that image.';
+  };
+  img.src = objUrl;
+});
+
+// ---------- Snapshot capture ----------
+function takeSnapshot() {
+  if (!source || !gl) return;
+  try {
+    render();
+    var out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    var ctx = out.getContext('2d');
+    ctx.drawImage(cv, 0, 0, W, H);
+    if (state.watermark) {
+      var pad = Math.max(12, Math.round(W * 0.016));
+      var fsz = Math.max(14, Math.round(W * 0.02));
+      ctx.font = '700 ' + fsz + 'px system-ui,-apple-system,sans-serif';
+      var label = 'ZCR · Zehnix ClearRoad';
+      var tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(11, 7, 19, 0.62)';
+      ctx.beginPath();
+      ctx.roundRect(W - tw - pad * 2.2, H - fsz - pad * 1.9, tw + pad * 1.2, fsz + pad * 0.9, 999);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(237, 231, 246, 0.92)';
+      ctx.fillText(label, W - tw - pad * 1.6, H - pad * 1.25);
+    }
+    out.toBlob(function (blob) {
+      if (!blob) { toast('Snapshot failed'); return; }
+      var a = document.createElement('a');
+      var u = URL.createObjectURL(blob);
+      var stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+      a.href = u; a.download = 'ZCR-' + stamp + '.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      toast('Snapshot saved');
+    }, 'image/jpeg', 0.93);
+  } catch (e) {
+    toast('Snapshot unavailable');
+  }
+  scheduleHide();
+}
+$('bSnap').addEventListener('click', takeSnapshot);
+
+// ---------- Info modal ----------
+function info(open) {
+  $('info').classList.toggle('open', open);
+  if (open) { clearTimeout(hideTimer); $('info').scrollTop = 0; $('bInfoX').focus(); }
+  else { scheduleHide(); }
+}
+$('bInfo').addEventListener('click', function () { info(true); });
+$('bInfoX').addEventListener('click', function () { info(false); });
+$('info').addEventListener('click', function (e) { if (e.target === $('info')) info(false); });
+
+// ---------- Presets & UI ----------
+function refreshButtons() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
+    b.classList.toggle('on', b.getAttribute('data-preset') === state.preset);
+  });
+  $('bCompare').classList.toggle('v-on', state.compare);
+  $('bTune').classList.toggle('v-on', tune.classList.contains('open'));
+  updateSplitHud();
+}
+
+function applyPreset(k) {
+  if (!PRESETS[k]) return;
+  state.preset = k;
+  state.p = Object.assign({}, PRESETS[k]);
+  airA = -1;
+  syncSliders(); refreshButtons(); save();
+  var label = { light:'Light fog', dense:'Dense fog', lane:'Lane assist', night:'Night boost', toon:'Cartoon', off:'Original (Off)' }[k] || k;
+  toast('Mode: ' + label);
+  scheduleHide();
+}
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
+  b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+});
+$('bCompare').addEventListener('click', function () {
+  state.compare = !state.compare;
+  refreshButtons();
+  toast(state.compare ? 'Drag line to compare' : 'Compare off');
+  scheduleHide();
+});
+$('bTune').addEventListener('click', function () {
+  var open = tune.classList.toggle('open');
+  refreshButtons();
+  if (open) clearTimeout(hideTimer); else scheduleHide();
+});
+$('bReset').addEventListener('click', function () {
+  var targetPreset = PRESETS[state.preset] ? state.preset : 'dense';
+  applyPreset(targetPreset);
+});
+$('bFull').addEventListener('click', function () {
+  var d = document, el = d.documentElement;
+  var isFs = d.fullscreenElement || d.webkitFullscreenElement;
+  if (isFs) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); scheduleHide(); return; }
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  var done = function () {
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
+  };
+  if (req) { try { var r = req.call(el); if (r && r.then) r.then(done, function () {}); else done(); } catch (e) {} }
+  else done();
+  scheduleHide();
+});
+
+selRes.addEventListener('change', function () {
+  state.maxRes = parseInt(selRes.value, 10) === 1920 ? 1920 : 1280;
+  save();
+  toast('Resolution: ' + state.maxRes + 'px');
+});
+chkWm.addEventListener('change', function () {
+  state.watermark = chkWm.checked;
+  save();
+});
+
+// Tune sliders
+var sliders = {}, sliderHost = $('sliderHost');
+PARAMS.forEach(function (d) {
+  var lab = document.createElement('label'); lab.className = 'sl';
+  var name = document.createElement('span'); name.textContent = d.name;
+  var val = document.createElement('span'); val.className = 'v';
+  var inp = document.createElement('input');
+  inp.type = 'range'; inp.min = d.min; inp.max = d.max; inp.step = d.step;
+  inp.addEventListener('input', function () {
+    state.p[d.k] = parseFloat(inp.value);
+    val.textContent = (+inp.value).toFixed(2);
+    state.preset = 'custom';
+    refreshButtons(); save();
+  });
+  lab.appendChild(name); lab.appendChild(val); lab.appendChild(inp);
+  sliderHost.appendChild(lab);
+  sliders[d.k] = { inp: inp, val: val };
+});
+function syncSliders() {
+  PARAMS.forEach(function (d) {
+    var s = sliders[d.k];
+    s.inp.value = state.p[d.k];
+    s.val.textContent = (+state.p[d.k]).toFixed(2);
+  });
+}
+syncSliders(); refreshButtons();
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { info(false); tune.classList.remove('open'); refreshButtons(); return; }
+  if (!appLive || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  var map = { '1':'light', '2':'dense', '3':'lane', '4':'night', '5':'toon', '6':'off' };
+  if (map[e.key]) { applyPreset(map[e.key]); return; }
+  var lk = e.key.toLowerCase();
+  if (lk === 'c') $('bCompare').click();
+  else if (lk === 't') $('bTune').click();
+  else if (lk === 's') takeSnapshot();
+  else if (lk === 'f') $('bFull').click();
+  else if (state.compare && e.key === 'ArrowLeft') { state.split = Math.max(0.02, state.split - 0.03); updateSplitHud(); save(); }
+  else if (state.compare && e.key === 'ArrowRight') { state.split = Math.min(0.98, state.split + 0.03); updateSplitHud(); save(); }
+});
+
+// Pointer compare drag & tap-to-toggle HUD
+var ptr = null;
+function splitFromEvent(e) {
+  var r = cv.getBoundingClientRect();
+  if (!W) return state.split;
+  var s = Math.min(r.width / W, r.height / H), dw = W * s, x0 = r.left + (r.width - dw) / 2;
+  return Math.min(0.98, Math.max(0.02, (e.clientX - x0) / dw));
+}
+cv.addEventListener('pointerdown', function (e) {
+  ptr = { x: e.clientX, y: e.clientY, id: e.pointerId, drag: false };
+  if (state.compare) {
+    var r = cv.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H), dw = W * s, x0 = r.left + (r.width - dw) / 2;
+    if (Math.abs(e.clientX - (x0 + state.split * dw)) < 48) {
+      ptr.drag = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+});
+cv.addEventListener('pointermove', function (e) {
+  if (!ptr || ptr.id !== e.pointerId) return;
+  if (ptr.drag) {
+    state.split = splitFromEvent(e);
+    updateSplitHud();
+  }
+});
+cv.addEventListener('pointerup', function (e) {
+  if (!ptr || ptr.id !== e.pointerId) return;
+  var moved = Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y);
+  if (ptr.drag) save();
+  else if (moved < 10) showUI(!uiVisible);
+  ptr = null;
+});
+cv.addEventListener('pointercancel', function () { ptr = null; });
+window.addEventListener('resize', updateSplitHud);
+
+// ---------- Wake lock & cleanup ----------
+var wakeLock = null;
+function wake() {
+  try {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    if (wakeLock && !wakeLock.released) return;
+    navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && appLive && source) {
+    wake();
+    if (source === vid) { var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {}); }
+  }
+});
+window.addEventListener('pagehide', function () {
+  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+});
+cv.addEventListener('webglcontextlost', function (e) {
+  e.preventDefault();
+  setTimeout(function () { location.reload(); }, 500);
+});
+})();
+</script>
+</body>
+</html>

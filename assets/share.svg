@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>ZCR — Zehnix ClearRoad Social Banner</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#170E2A"/>
+      <stop offset="55%" stop-color="#0B0713"/>
+      <stop offset="100%" stop-color="#07050C"/>
+    </linearGradient>
+    <radialGradient id="glowV" cx="0.2" cy="0.25" r="0.55">
+      <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#6D28D9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowA" cx="0.78" cy="0.72" r="0.45">
+      <stop offset="0%" stop-color="#FFB300" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFB300" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="amb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD54F"/>
+      <stop offset="100%" stop-color="#FFB300"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glowV)"/>
+  <rect width="1200" height="630" fill="url(#glowA)"/>
+
+  <!-- Subtle perspective road right side -->
+  <g opacity="0.55">
+    <path d="M895 250 H1005 L1200 630 H700 Z" fill="#FFB300" fill-opacity="0.06"/>
+    <path d="M895 250 L700 630" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="3"/>
+    <path d="M1005 250 L1200 630" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="3"/>
+    <path d="M944 290 H956 L961 330 H939 Z" fill="url(#amb)"/>
+    <path d="M936 365 H964 L973 425 H927 Z" fill="url(#amb)"/>
+    <path d="M922 468 H978 L992 565 H908 Z" fill="url(#amb)"/>
+  </g>
+
+  <!-- ZCR Icon Badge -->
+  <g transform="translate(88 128)">
+    <rect width="112" height="112" rx="26" fill="#140C24" stroke="#A78BFA" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M46 66 H66 L90 104 H22 Z" fill="#FFB300" fill-opacity="0.18"/>
+    <path d="M54 71 H58 L59 78 H53 Z" fill="#FFB300"/>
+    <path d="M52 82 H60 L62 93 H50 Z" fill="#FFB300"/>
+    <g transform="translate(56 44) scale(0.082) translate(-500 -500)">
+      <path fill="#EDE7F6" fill-rule="evenodd" d="M135.00 215.00 L875.00 215.00 L760.00 325.00 L605.00 445.00 L435.00 565.00 L275.00 675.00 L125.00 785.00 L240.00 620.00 L685.00 290.00 L135.00 290.00 Z M198.00 268.00 L332.00 268.00 L355.00 238.00 L175.00 238.00 Z"/>
+      <path fill="#EDE7F6" d="M502.00 685.00 L775.00 685.00 L867.00 615.00 L594.00 615.00 Z"/>
+      <path fill="url(#vio)" d="M735.00 482.00 L355.00 685.00 L468.00 685.00 Z"/>
+    </g>
+  </g>
+
+  <!-- Title -->
+  <text x="88" y="330" fill="#EDE7F6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="88" font-weight="800" letter-spacing="-2">ZCR</text>
+  <text x="276" y="330" fill="#A78BFA" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="44" font-weight="600">Zehnix ClearRoad</text>
+
+  <!-- Subtitle -->
+  <text x="88" y="396" fill="#CFC9DB" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="28" font-weight="400">Real-time fog &amp; low-light camera enhancement in your browser.</text>
+  <text x="88" y="438" fill="#9E95B0" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="23" font-weight="400">Offline-first PWA · On-device WebGL · Zero uploads · Zero tracking</text>
+
+  <!-- Pills -->
+  <g transform="translate(88 492)">
+    <rect width="176" height="44" rx="22" fill="#FFB300" fill-opacity="0.14" stroke="#FFB300" stroke-opacity="0.45"/>
+    <text x="88" y="29" text-anchor="middle" fill="#FFD54F" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="600">Headlight Guard</text>
+    <rect x="192" width="164" height="44" rx="22" fill="#A78BFA" fill-opacity="0.14" stroke="#A78BFA" stroke-opacity="0.4"/>
+    <text x="274" y="29" text-anchor="middle" fill="#DDD6FE" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="600">Offline Ready</text>
+    <rect x="372" width="178" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18"/>
+    <text x="461" y="29" text-anchor="middle" fill="#EDE7F6" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="600">EN / اردو</text>
+  </g>
+</svg>
